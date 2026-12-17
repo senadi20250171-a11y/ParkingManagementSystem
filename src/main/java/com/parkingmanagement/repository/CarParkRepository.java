@@ -1,4 +1,3 @@
-
 package com.parkingmanagement.repository;
 
 import com.parkingmanagement.model.CarPark;
