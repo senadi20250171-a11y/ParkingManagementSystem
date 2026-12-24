@@ -1,5 +1,7 @@
+
 package com.parkingmanagement.service;
 
+import com.parkingmanagement.exception.ResourceNotFoundException;
 import com.parkingmanagement.model.CarPark;
 import com.parkingmanagement.repository.CarParkRepository;
 import org.springframework.stereotype.Service;
@@ -11,7 +13,6 @@ public class CarParkService {
 
     private final CarParkRepository carParkRepository;
 
-    // Constructor
     public CarParkService(CarParkRepository carParkRepository) {
         this.carParkRepository = carParkRepository;
     }
@@ -30,7 +31,8 @@ public class CarParkService {
     public CarPark getCarParkById(Long id) {
         return carParkRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Car park not found with ID: " + id));
+                        new ResourceNotFoundException(
+                                "Car park not found with ID: " + id));
     }
 
     // Delete a car park
