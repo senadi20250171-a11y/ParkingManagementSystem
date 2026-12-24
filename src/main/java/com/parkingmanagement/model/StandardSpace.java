@@ -1,8 +1,16 @@
+
 package com.parkingmanagement.model;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class StandardSpace extends Space {
 
-    public StandardSpace(Long id, String spaceNumber) {
+    @JsonCreator
+    public StandardSpace(
+            @JsonProperty("id") Long id,
+            @JsonProperty("spaceNumber") String spaceNumber) {
+
         super(id, spaceNumber);
     }
 

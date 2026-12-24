@@ -1,5 +1,19 @@
+
 package com.parkingmanagement.model;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "type"
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = StandardSpace.class, name = "STANDARD"),
+        @JsonSubTypes.Type(value = AccessibleSpace.class, name = "ACCESSIBLE"),
+        @JsonSubTypes.Type(value = EvChargingSpace.class, name = "EV_CHARGING")
+})
 public abstract class Space {
 
     private Long id;
@@ -16,8 +30,16 @@ public abstract class Space {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getSpaceNumber() {
         return spaceNumber;
+    }
+
+    public void setSpaceNumber(String spaceNumber) {
+        this.spaceNumber = spaceNumber;
     }
 
     public boolean isOccupied() {
