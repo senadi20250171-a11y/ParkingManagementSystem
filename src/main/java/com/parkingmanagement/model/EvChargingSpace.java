@@ -1,10 +1,19 @@
+
 package com.parkingmanagement.model;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class EvChargingSpace extends Space {
 
     private double chargingRate;
 
-    public EvChargingSpace(Long id, String spaceNumber, double chargingRate) {
+    @JsonCreator
+    public EvChargingSpace(
+            @JsonProperty("id") Long id,
+            @JsonProperty("spaceNumber") String spaceNumber,
+            @JsonProperty("chargingRate") double chargingRate) {
+
         super(id, spaceNumber);
         this.chargingRate = chargingRate;
     }
