@@ -1,4 +1,6 @@
-package com.parkingmanagement.rule;
+package rule;
+
+import com.parkingmanagement.rule.OverstayPenaltyRule;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -19,37 +21,27 @@ class OverstayPenaltyRuleTest {
 
     @Test
     void shouldReturnPenaltyWhenParkingExceedsEightHours() {
-        Duration duration = Duration.ofHours(9);
-
-        BigDecimal penalty = rule.calculatePenalty(duration);
-
-        assertEquals(new BigDecimal("500"), penalty);
+        BigDecimal result = rule.calculatePenalty(Duration.ofHours(9));
+        assertEquals(new BigDecimal("500"), result);
     }
 
     @Test
     void shouldReturnZeroWhenParkingIsLessThanEightHours() {
-        Duration duration = Duration.ofHours(5);
-
-        BigDecimal penalty = rule.calculatePenalty(duration);
-
-        assertEquals(BigDecimal.ZERO, penalty);
+        BigDecimal result = rule.calculatePenalty(Duration.ofHours(5));
+        assertEquals(BigDecimal.ZERO, result);
     }
 
     @Test
     void shouldReturnZeroWhenParkingIsExactlyEightHours() {
-        Duration duration = Duration.ofHours(8);
-
-        BigDecimal penalty = rule.calculatePenalty(duration);
-
-        assertEquals(BigDecimal.ZERO, penalty);
+        BigDecimal result = rule.calculatePenalty(Duration.ofHours(8));
+        assertEquals(BigDecimal.ZERO, result);
     }
 
     @Test
     void shouldReturnPenaltyWhenParkingExceedsEightHoursByOneMinute() {
-        Duration duration = Duration.ofHours(8).plusMinutes(1);
-
-        BigDecimal penalty = rule.calculatePenalty(duration);
-
-        assertEquals(new BigDecimal("500"), penalty);
+        BigDecimal result = rule.calculatePenalty(
+                Duration.ofHours(8).plusMinutes(1)
+        );
+        assertEquals(new BigDecimal("500"), result);
     }
 }
