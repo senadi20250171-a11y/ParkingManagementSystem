@@ -1,5 +1,7 @@
+
 package com.parkingmanagement.service;
 
+import com.parkingmanagement.exception.ResourceNotFoundException;
 import com.parkingmanagement.model.Space;
 import com.parkingmanagement.repository.SpaceRepository;
 import org.springframework.stereotype.Service;
@@ -29,7 +31,8 @@ public class SpaceService {
     public Space getSpaceById(Long id) {
         return spaceRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Parking space not found with ID: " + id));
+                        new ResourceNotFoundException(
+                                "Parking space not found with ID: " + id));
     }
 
     // Delete a parking space
