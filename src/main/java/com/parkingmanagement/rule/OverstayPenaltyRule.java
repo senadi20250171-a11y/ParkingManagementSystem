@@ -23,9 +23,7 @@ public class OverstayPenaltyRule implements ParkingPenaltyRule {
     @Override
     public BigDecimal calculatePenalty(Duration parkingDuration) {
 
-        long hours = parkingDuration.toHours();
-
-        if (hours > limitHours) {
+        if (parkingDuration.compareTo(Duration.ofHours(limitHours)) > 0) {
             return penalty;
         }
 
