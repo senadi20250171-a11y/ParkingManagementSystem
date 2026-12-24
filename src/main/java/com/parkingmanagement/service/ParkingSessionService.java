@@ -1,6 +1,8 @@
 
 package com.parkingmanagement.service;
 
+import com.parkingmanagement.exception.ResourceConflictException;
+import com.parkingmanagement.exception.ResourceNotFoundException;
 import com.parkingmanagement.model.ParkingSession;
 import com.parkingmanagement.model.Space;
 import com.parkingmanagement.model.Vehicle;
@@ -23,7 +25,6 @@ public class ParkingSessionService {
     private final VehicleRepository vehicleRepository;
     private final ParkingPenaltyRule parkingPenaltyRule;
 
-    // Constructor injection
     public ParkingSessionService(
             ParkingSessionRepository sessionRepository,
             SpaceRepository spaceRepository,
@@ -44,19 +45,17 @@ public class ParkingSessionService {
 
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() ->
-                        new RuntimeException("Vehicle not found"));
+                        new ResourceNotFoundException("Vehicle not found"));
 
         Space space = spaceRepository.findById(spaceId)
                 .orElseThrow(() ->
-                        new RuntimeException("Parking space not found"));
+                        new ResourceNotFoundException("Parking space not found"));
 
-        // Check whether the parking space is occupied
         if (space.isOccupied()) {
-            throw new RuntimeException(
+            throw new ResourceConflictException(
                     "Parking space is already occupied");
         }
 
-        // Check whether the vehicle already has an active session
         boolean activeSessionExists =
                 sessionRepository.findActiveSessions()
                         .stream()
@@ -65,15 +64,13 @@ public class ParkingSessionService {
                                         .equals(vehicleId));
 
         if (activeSessionExists) {
-            throw new RuntimeException(
+            throw new ResourceConflictException(
                     "Vehicle already has an active parking session");
         }
 
-        // Mark parking space as occupied
         space.setOccupied(true);
         spaceRepository.save(space);
 
-        // Create new parking session
         ParkingSession session = new ParkingSession(
                 sessionId,
                 vehicle,
@@ -89,11 +86,11 @@ public class ParkingSessionService {
 
         ParkingSession session = sessionRepository.findById(sessionId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Parking session not found"));
 
         if (!session.isActive()) {
-            throw new RuntimeException(
+            throw new ResourceConflictException(
                     "Parking session has already ended");
         }
 
@@ -101,33 +98,24 @@ public class ParkingSessionService {
 
         session.setEndTime(endTime);
 
-        // Calculate parking duration
         Duration parkingDuration =
                 Duration.between(session.getStartTime(), endTime);
 
-        // Calculate parking hours (minimum one hour)
-        long hours = Math.max(
-                1,
-                parkingDuration.toHours()
-        );
+        long hours = Math.max(1, parkingDuration.toHours());
 
-        // Normal parking charge: Rs. 100 per hour
         BigDecimal hourlyRate = BigDecimal.valueOf(100);
 
         BigDecimal parkingCharge = hourlyRate.multiply(
                 BigDecimal.valueOf(hours)
         );
 
-        // Calculate overstay penalty using Variant C rule
         BigDecimal penalty =
                 parkingPenaltyRule.calculatePenalty(parkingDuration);
 
-        // Calculate final parking charge
         BigDecimal totalCharge = parkingCharge.add(penalty);
 
         session.setTotalCharge(totalCharge);
 
-        // Release parking space
         session.getSpace().setOccupied(false);
         spaceRepository.save(session.getSpace());
 
@@ -136,17 +124,14 @@ public class ParkingSessionService {
 
     // Get all parking sessions
     public List<ParkingSession> getAllSessions() {
-
         return sessionRepository.findAll();
     }
 
     // Get parking session by ID
     public ParkingSession getSessionById(Long id) {
-
         return sessionRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Parking session not found"));
     }
 }
-
